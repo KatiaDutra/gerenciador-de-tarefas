@@ -1,92 +1,90 @@
-# Consulta do Tempo
+<p align="center">
+  <img src="FocoCerto.png" alt="FocoCerto" width="160">
+</p>
 
-Aplicação web de consulta meteorológica desenvolvida como projeto do **Curso de Desenvolvimento Front-end** do **Programa de Formação Acelerada – Bolsa Futuro Digital** (Instituto Hardware BR, Softex, MCTI, IFRS e IFSul – Câmpus Charqueadas).
+# FocoCerto
 
-A aplicação permite pesquisar cidades, consultar as condições meteorológicas atuais e a previsão para os próximos cinco dias, além de manter uma lista de cidades favoritas salva no próprio navegador.
+Gerenciador de tarefas com login e uma aba de estatísticas sobre as próprias tarefas.
 
-🔗 **Acesse a aplicação:** https://katiadutra.github.io/consulta_meteorologica/
+🔗 **Acesse:** https://katiadutra.github.io/gerenciador-de-tarefas/
 
-## Funcionalidades
+## Sobre o projeto
 
-- Pesquisa de cidades pelo nome, com lista de resultados para escolher a localidade correta (cidade, estado e país)
-- Painel com as condições atuais: temperatura, sensação térmica, descrição do tempo, vento e umidade relativa do ar
-- Previsão para os próximos 5 dias: data, descrição do tempo, temperaturas mínima e máxima e probabilidade de chuva
-- Lista de cidades favoritas, com inclusão, remoção e consulta rápida
-- Favoritos salvos no `localStorage`, mantidos ao atualizar a página
-- Mensagens de estado na interface: aguardando pesquisa, carregando, sucesso, nenhum resultado e erros
-- Painel e previsão com cores e ícones que mudam conforme o tempo (sol, nuvens, chuva, tempestade, noite)
-- Layout responsivo: no celular, a lista de localidades encolhe após a escolha e a tela rola até o resultado
+Comecei este projeto como exercício do curso de Desenvolvimento Front-end do Programa Bolsa Futuro Digital. A primeira versão era simples: cadastrar, concluir e excluir tarefas, com os dados salvos no localStorage do navegador.
+
+Depois de terminar o exercício, decidi continuar evoluindo o projeto para praticar coisas novas. Adicionei login, passei a salvar os dados no Firebase e, como meu interesse é a área de dados, criei uma aba de estatísticas que analisa as tarefas de cada usuário e mostra os resultados em gráficos.
+
+## O que o app faz
+
+- Cadastro e login com e-mail e senha, com opção de recuperar a senha
+- Cada usuário vê apenas as próprias tarefas, que ficam salvas na nuvem
+- Cadastrar, editar, concluir e excluir tarefas
+- Criar, renomear e excluir categorias (uma categoria com tarefas não pode ser excluída, para nenhuma tarefa ficar sem categoria)
+- Filtrar por situação e por categoria, e ordenar por mais recentes, prioridade ou prazo
+- Destaque para tarefas atrasadas
+- Aba de estatísticas com:
+  - taxa de conclusão, tarefas concluídas na última semana, tempo médio para concluir e percentual concluído no prazo
+  - gráfico de tarefas criadas x concluídas por semana
+  - gráficos por situação, por prioridade e por categoria
+- Layout que funciona no computador e no celular
+- Uso completo pelo teclado: filtros e categorias são botões, e o formulário de tarefa abre com o foco no primeiro campo e fecha com Esc
 
 ## Tecnologias
 
-- HTML5
-- CSS3 (variáveis CSS, Grid e Flexbox, layout responsivo)
-- JavaScript puro (sem frameworks)
-  - `fetch()` com Promises
-  - Manipulação do DOM
-  - `localStorage`
-
-## API utilizada
-
-Os dados vêm da API pública e gratuita [Open-Meteo](https://open-meteo.com/), que não exige chave de acesso. A consulta acontece em duas etapas dependentes:
-
-1. **Geocodificação** – a [Geocoding API](https://open-meteo.com/en/docs/geocoding-api) recebe o nome da cidade e devolve as localidades encontradas com suas coordenadas.
-2. **Previsão** – a [Forecast API](https://open-meteo.com/en/docs) recebe a latitude e a longitude da cidade selecionada e devolve as condições atuais e a previsão diária.
-
-A descrição do tempo é gerada a partir dos códigos WMO retornados pela API.
+- HTML, CSS e JavaScript
+- Firebase Authentication (login)
+- Cloud Firestore (banco de dados)
+- Chart.js (gráficos)
+- GitHub Pages (publicação)
 
 ## Estrutura do projeto
 
 ```
-consulta_meteorologica/
-├── index.html
-├── README.md
-├── TESTES.md
+gerenciador-de-tarefas/
+├── index.html          # tela de login, app e formulário de tarefa
+├── firestore.rules     # regras de segurança do banco de dados
+├── FocoCerto.png       # logo
 ├── css/
-│   └── style.css
+│   ├── style.css       # layout, tarefas, filtros e formulário
+│   ├── login.css       # tela de login
+│   └── dashboard.css   # aba de estatísticas
 └── js/
-    ├── api.js          # requisições à Open-Meteo (localidades e previsão)
-    ├── clima.js        # códigos WMO, ícones e formatação de valores e datas
-    ├── favoritos.js    # cidades favoritas no localStorage
-    └── script.js       # tela: pesquisa, resultados, painel e previsão
+    ├── firebase.js     # configuração do Firebase
+    ├── auth.js         # login, cadastro, recuperação de senha e saída
+    ├── script.js       # tarefas, categorias, filtros e formulário
+    ├── dashboard.js    # cálculos e gráficos da aba de estatísticas
+    └── utils.js        # funções usadas em mais de um arquivo
 ```
 
-O JavaScript é dividido por responsabilidade: `api.js` só conversa com a API, `clima.js` só transforma valores, `favoritos.js` cuida do que fica salvo no navegador e `script.js` monta a tela usando os três. Os arquivos são carregados nessa ordem no `index.html`, sem módulos, para que a aplicação continue funcionando ao abrir o `index.html` direto no navegador.
+## Segurança
 
-## Como executar
+- **Regras do Firestore:** o arquivo [`firestore.rules`](firestore.rules) garante que cada pessoa só consiga ler e gravar o próprio documento. A chave do Firebase que aparece em `firebase.js` é pública por natureza; quem protege os dados são essas regras.
+- **Textos digitados:** a descrição e a categoria passam pela função `escaparHtml` antes de aparecer na tela, para que nada que o usuário digitar seja executado como código.
 
-A forma mais simples é acessar a versão publicada no GitHub Pages:
-https://katiadutra.github.io/consulta_meteorologica/
+## Desafios e aprendizados
 
-Para executar localmente, não é necessário instalar nada:
+**Sair do localStorage.** No começo, todas as tarefas ficavam salvas no navegador. Isso funcionava, mas se eu limpasse o histórico perdia tudo, e no celular as tarefas não apareciam. Ao migrar para o Firestore, aprendi a organizar os dados por usuário e a escrever regras de segurança para que cada pessoa só acesse o que é dela.
 
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/KatiaDutra/consulta_meteorologica.git
-   ```
-2. Abra o arquivo `index.html` no navegador.
+**Configurar o Firebase.** Na primeira tentativa de criar uma conta, só aparecia uma mensagem de erro genérica. Descobri que o serviço de autenticação ainda não estava ativado no projeto. Depois disso, passei a mostrar o código do erro na tela para facilitar a investigação.
 
-Também é possível usar a extensão **Live Server** do VS Code para recarregar a página automaticamente durante o desenvolvimento.
+**Cache do navegador.** Mais de uma vez eu atualizei os arquivos e a página continuava igual. Aprendi a usar o Ctrl + F5, o Console do navegador para encontrar erros e a testar em aba anônima.
 
-## Testes
+**Registrar as datas certas.** Para calcular o tempo médio de conclusão, precisei começar a guardar a data em que cada tarefa é concluída. Também percebi que o cálculo de "hoje" usava o horário UTC, o que fazia tarefas aparecerem como atrasadas antes da hora depois das 21h, e corrigi para usar o horário local.
 
-O roteiro dos 13 cenários de teste do enunciado, com o passo a passo e o resultado esperado de cada um, está em [TESTES.md](TESTES.md).
+**Responsividade.** No celular, a barra lateral ficava enorme e empurrava as tarefas para baixo. Reorganizei o layout para que as ações menos usadas fiquem no rodapé.
 
-## Etapas de desenvolvimento
+## Como rodar no seu computador
 
-O projeto foi desenvolvido em etapas, registradas no histórico de commits:
+1. Clone o repositório
+2. Abra a pasta no VS Code
+3. Clique com o botão direito no `index.html` e escolha **Open with Live Server**
 
-- [x] Etapa 1 – Estrutura HTML e CSS base
-- [x] Etapa 2 – Pesquisa de cidades (geocodificação)
-- [x] Etapa 3 – Condições atuais e previsão de 5 dias
-- [x] Etapa 4 – Cidades favoritas com `localStorage`
-- [x] Etapa 5 – Revisão e cenários de teste
-- [x] Melhorias – responsividade, cores e ícones conforme o tempo e seleção de localidades no celular
+Os arquivos JavaScript usam módulos, então não funcionam abrindo o `index.html` direto pela pasta. É preciso usar um servidor local, como o Live Server.
 
-## Créditos
+## Próximos passos
 
-Dados meteorológicos fornecidos por [Open-Meteo.com](https://open-meteo.com/), sob a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Adicionar filtros de período na aba de estatísticas
 
 ## Autora
 
-**Katia Dutra** – [github.com/KatiaDutra](https://github.com/KatiaDutra)
+Katia Dutra
