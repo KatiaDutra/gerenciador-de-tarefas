@@ -50,12 +50,21 @@ gerenciador-de-tarefas/
 │   ├── login.css       # tela de login
 │   └── dashboard.css   # aba de estatísticas
 └── js/
+    ├── script.js       # ponto de entrada: liga botões e filtros às ações
     ├── firebase.js     # configuração do Firebase
     ├── auth.js         # login, cadastro, recuperação de senha e saída
-    ├── script.js       # tarefas, categorias, filtros e formulário
+    ├── estado.js       # dados em memória: tarefas, categorias e filtros
+    ├── dados.js        # leitura e gravação no Firestore
+    ├── tela.js         # desenha lista, indicadores, categorias e abas
+    ├── tarefas.js      # criar, editar, concluir e excluir tarefas
+    ├── categorias.js   # criar, renomear e excluir categorias
+    ├── formulario.js   # janela de criar e editar tarefa
+    ├── confirmacao.js  # janela de confirmação de exclusão
     ├── dashboard.js    # cálculos e gráficos da aba de estatísticas
-    └── utils.js        # funções usadas em mais de um arquivo
+    └── utils.js        # funções de apoio (datas e escaparHtml)
 ```
+
+O código é dividido em módulos JavaScript (`import`/`export`), cada um com uma responsabilidade. As regras de negócio (`tarefas.js`, `categorias.js`) não desenham a tela, e quem desenha (`tela.js`) não grava no banco. Toda alteração passa por `alterarDados()` em `dados.js`, que mostra a mudança na hora e a desfaz se o Firestore não confirmar a gravação.
 
 ## Segurança
 
