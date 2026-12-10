@@ -148,6 +148,66 @@ body {
   cursor: pointer;
 }
 
+.acoes-categoria {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.acoes-categoria__botao {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  background: none;
+  font-size: 0.85rem;
+  color: var(--cor-editar);
+  cursor: pointer;
+}
+
+.acoes-categoria__botao--excluir {
+  color: var(--cor-excluir);
+}
+
+.form-renomear {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+
+.form-renomear input {
+  padding: 8px 10px;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+}
+
+.form-renomear__botoes {
+  display: flex;
+  gap: 6px;
+}
+
+.form-renomear__botoes button {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  background: var(--cor-fundo);
+  cursor: pointer;
+}
+
+.form-renomear__botoes button[type="submit"] {
+  background: var(--cor-editar);
+  border-color: var(--cor-editar);
+  color: white;
+}
+
+.acoes-categoria[hidden],
+.form-renomear[hidden] {
+  display: none;
+}
+
 .indicadores {
   display: flex;
   gap: 16px;

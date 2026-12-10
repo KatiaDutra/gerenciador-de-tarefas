@@ -68,6 +68,23 @@
                 <div class="sidebar__categorias">
                     <h3>Categorias</h3>
                     <ul id="lista-categorias"></ul>
+
+                    <div id="acoes-categoria" class="acoes-categoria" hidden>
+                        <button type="button" id="btn-renomear-categoria" class="acoes-categoria__botao">Renomear</button>
+                        <button type="button" id="btn-excluir-categoria" class="acoes-categoria__botao acoes-categoria__botao--excluir">Excluir</button>
+                    </div>
+
+                    <form id="form-renomear-categoria" class="form-renomear" novalidate hidden>
+                        <label for="campo-renomear-categoria">Novo nome da categoria</label>
+                        <input type="text" id="campo-renomear-categoria">
+                        <div class="form-renomear__botoes">
+                            <button type="submit">Salvar</button>
+                            <button type="button" id="btn-cancelar-renomear">Cancelar</button>
+                        </div>
+                    </form>
+
+                    <p id="mensagem-categoria" class="erro" role="status"></p>
+
                     <form id="form-categoria">
                         <input type="text" id="nova-categoria" placeholder="Nova categoria">
                         <button type="submit">+</button>

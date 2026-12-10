@@ -25,6 +25,13 @@ const botoesFiltroSituacao = document.querySelectorAll(".filtro-situacao");
 const listaCategorias = document.getElementById("lista-categorias");
 const formCategoria = document.getElementById("form-categoria");
 const campoNovaCategoria = document.getElementById("nova-categoria");
+const acoesCategoria = document.getElementById("acoes-categoria");
+const btnRenomearCategoria = document.getElementById("btn-renomear-categoria");
+const btnExcluirCategoria = document.getElementById("btn-excluir-categoria");
+const formRenomearCategoria = document.getElementById("form-renomear-categoria");
+const campoRenomearCategoria = document.getElementById("campo-renomear-categoria");
+const btnCancelarRenomear = document.getElementById("btn-cancelar-renomear");
+const mensagemCategoria = document.getElementById("mensagem-categoria");
 
 const btnSalvarTarefa = document.getElementById("btn-salvar-tarefa");
 const btnExcluirConcluidas = document.getElementById("btn-excluir-concluidas");
@@ -152,6 +159,53 @@ function destacarCategoriaAtiva() {
     botao.classList.toggle("categoria--ativa", ativa);
     botao.setAttribute("aria-pressed", ativa);
   });
+
+  // Renomear e Excluir só aparecem quando uma categoria está selecionada
+  acoesCategoria.hidden = filtroCategoriaAtual === null;
+  formRenomearCategoria.hidden = true;
+  mensagemCategoria.textContent = "";
+}
+
+// Compara nomes sem diferenciar maiúsculas de minúsculas ("casa" = "Casa")
+function categoriaExiste(nome, ignorar = null) {
+  return categorias.some(
+    (categoria) => categoria !== ignorar && categoria.toLowerCase() === nome.toLowerCase()
+  );
+}
+
+function renomearCategoria(nomeAtual, nomeNovo) {
+  categorias = categorias.map((categoria) => (categoria === nomeAtual ? nomeNovo : categoria));
+
+  // As tarefas guardam o nome da categoria, então elas também mudam
+  tarefas.forEach((tarefa) => {
+    if (tarefa.categoria === nomeAtual) tarefa.categoria = nomeNovo;
+  });
+
+  filtroCategoriaAtual = nomeNovo;
+  salvarDados();
+  exibirCategorias();
+  exibirTarefas();
+  atualizarIndicadores();
+}
+
+function excluirCategoria(nome) {
+  const emUso = tarefas.filter((tarefa) => tarefa.categoria === nome).length;
+
+  // Não apaga uma categoria em uso, para nenhuma tarefa ficar sem categoria
+  if (emUso > 0) {
+    mensagemCategoria.textContent =
+      `"${nome}" tem ${emUso} tarefa(s). Mude a categoria delas antes de excluir.`;
+    return;
+  }
+
+  const confirmou = confirm(`Excluir a categoria "${nome}"?`);
+  if (!confirmou) return;
+
+  categorias = categorias.filter((categoria) => categoria !== nome);
+  filtroCategoriaAtual = null;
+  salvarDados();
+  exibirCategorias();
+  exibirTarefas();
 }
 
 function exibirTarefas() {
@@ -447,7 +501,7 @@ formCategoria.addEventListener("submit", (evento) => {
 
   const novaCategoria = campoNovaCategoria.value.trim();
 
-  if (novaCategoria === "" || categorias.includes(novaCategoria)) {
+  if (novaCategoria === "" || categoriaExiste(novaCategoria)) {
     campoNovaCategoria.value = "";
     return;
   }
@@ -457,6 +511,42 @@ formCategoria.addEventListener("submit", (evento) => {
   exibirCategorias();
 
   campoNovaCategoria.value = "";
+});
+
+btnRenomearCategoria.addEventListener("click", () => {
+  acoesCategoria.hidden = true;
+  formRenomearCategoria.hidden = false;
+  mensagemCategoria.textContent = "";
+  campoRenomearCategoria.value = filtroCategoriaAtual;
+  campoRenomearCategoria.focus();
+  campoRenomearCategoria.select();
+});
+
+btnCancelarRenomear.addEventListener("click", () => {
+  destacarCategoriaAtiva();
+  btnRenomearCategoria.focus();
+});
+
+formRenomearCategoria.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+
+  const nomeAtual = filtroCategoriaAtual;
+  const nomeNovo = campoRenomearCategoria.value.trim();
+
+  if (nomeNovo === "") {
+    mensagemCategoria.textContent = "Informe o novo nome.";
+    return;
+  }
+  if (categoriaExiste(nomeNovo, nomeAtual)) {
+    mensagemCategoria.textContent = `Já existe a categoria "${nomeNovo}".`;
+    return;
+  }
+
+  renomearCategoria(nomeAtual, nomeNovo);
+});
+
+btnExcluirCategoria.addEventListener("click", () => {
+  excluirCategoria(filtroCategoriaAtual);
 });
 
 selectOrdenacao.addEventListener("change", () => {
