@@ -19,13 +19,15 @@ Depois de terminar o exercício, decidi continuar evoluindo o projeto para prati
 - Cadastro e login com e-mail e senha, com opção de recuperar a senha
 - Cada usuário vê apenas as próprias tarefas, que ficam salvas na nuvem
 - Cadastrar, editar, concluir e excluir tarefas
-- Filtrar por situação e por categoria, e ordenar por prioridade ou prazo
+- Criar, renomear e excluir categorias (uma categoria com tarefas não pode ser excluída, para nenhuma tarefa ficar sem categoria)
+- Filtrar por situação e por categoria, e ordenar por mais recentes, prioridade ou prazo
 - Destaque para tarefas atrasadas
 - Aba de estatísticas com:
   - taxa de conclusão, tarefas concluídas na última semana, tempo médio para concluir e percentual concluído no prazo
   - gráfico de tarefas criadas x concluídas por semana
   - gráficos por situação, por prioridade e por categoria
 - Layout que funciona no computador e no celular
+- Uso completo pelo teclado: filtros e categorias são botões, e o formulário de tarefa abre com o foco no primeiro campo e fecha com Esc
 
 ## Tecnologias
 
@@ -34,6 +36,30 @@ Depois de terminar o exercício, decidi continuar evoluindo o projeto para prati
 - Cloud Firestore (banco de dados)
 - Chart.js (gráficos)
 - GitHub Pages (publicação)
+
+## Estrutura do projeto
+
+```
+gerenciador-de-tarefas/
+├── index.html          # tela de login, app e formulário de tarefa
+├── firestore.rules     # regras de segurança do banco de dados
+├── FocoCerto.png       # logo
+├── css/
+│   ├── style.css       # layout, tarefas, filtros e formulário
+│   ├── login.css       # tela de login
+│   └── dashboard.css   # aba de estatísticas
+└── js/
+    ├── firebase.js     # configuração do Firebase
+    ├── auth.js         # login, cadastro, recuperação de senha e saída
+    ├── script.js       # tarefas, categorias, filtros e formulário
+    ├── dashboard.js    # cálculos e gráficos da aba de estatísticas
+    └── utils.js        # funções usadas em mais de um arquivo
+```
+
+## Segurança
+
+- **Regras do Firestore:** o arquivo [`firestore.rules`](firestore.rules) garante que cada pessoa só consiga ler e gravar o próprio documento. A chave do Firebase que aparece em `firebase.js` é pública por natureza; quem protege os dados são essas regras.
+- **Textos digitados:** a descrição e a categoria passam pela função `escaparHtml` antes de aparecer na tela, para que nada que o usuário digitar seja executado como código.
 
 ## Desafios e aprendizados
 
@@ -58,7 +84,6 @@ Os arquivos JavaScript usam módulos, então não funcionam abrindo o `index.htm
 ## Próximos passos
 
 - Adicionar filtros de período na aba de estatísticas
-- Permitir editar e excluir categorias
 
 ## Autora
 
