@@ -195,7 +195,17 @@ function exibirTarefas() {
     listaTarefas.appendChild(card);
   });
 
-  estadoVazio.hidden = tarefas.length > 0;
+  mostrarEstadoVazio(tarefasFiltradas.length);
+}
+
+// Explica por que a lista está vazia: sem tarefas ou sem resultado no filtro
+function mostrarEstadoVazio(quantidadeExibida) {
+  if (tarefas.length === 0) {
+    estadoVazio.textContent = "Nenhuma tarefa cadastrada. Adicione uma tarefa para começar!";
+  } else {
+    estadoVazio.textContent = "Nenhuma tarefa encontrada com os filtros escolhidos.";
+  }
+  estadoVazio.hidden = quantidadeExibida > 0;
 }
 
 function atualizarIndicadores() {
@@ -441,7 +451,6 @@ onAuthStateChanged(auth, async (usuario) => {
     return;
   }
 
-  estadoVazio.textContent = "Nenhuma tarefa cadastrada. Adicione uma tarefa para começar!";
   exibirCategorias();
   exibirTarefas();
   atualizarIndicadores();
