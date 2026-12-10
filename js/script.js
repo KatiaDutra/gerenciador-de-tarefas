@@ -2,6 +2,7 @@ import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 import { atualizarDashboard, dataLocal } from "./dashboard.js";
+import { escaparHtml } from "./utils.js";
 
 const modal = document.getElementById("modal-tarefa");
 const btnNovaTarefa = document.getElementById("btn-nova-tarefa");
@@ -174,8 +175,8 @@ function exibirTarefas() {
     }
 
     card.innerHTML = `
-      <h3 class="tarefa__descricao">${tarefa.descricao}</h3>
-      <p class="tarefa__categoria">${tarefa.categoria}</p>
+      <h3 class="tarefa__descricao">${escaparHtml(tarefa.descricao)}</h3>
+      <p class="tarefa__categoria">${escaparHtml(tarefa.categoria)}</p>
       <p class="tarefa__prioridade">Prioridade: ${{ alta: "Alta", media: "Média", baixa: "Baixa" }[tarefa.prioridade]}</p>
       <p class="tarefa__prazo">Prazo: ${formatarData(tarefa.prazo)}</p>
       <div class="tarefa__acoes">
