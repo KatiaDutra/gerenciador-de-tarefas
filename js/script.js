@@ -5,6 +5,7 @@ import { atualizarDashboard } from "./dashboard.js";
 import { escaparHtml, dataLocal, estaAtrasada } from "./utils.js";
 
 const modal = document.getElementById("modal-tarefa");
+const tituloModal = document.getElementById("modal-titulo");
 const btnNovaTarefa = document.getElementById("btn-nova-tarefa");
 const btnFecharModal = document.getElementById("btn-fechar-modal");
 const formTarefa = document.getElementById("form-tarefa");
@@ -30,6 +31,7 @@ const btnExcluirConcluidas = document.getElementById("btn-excluir-concluidas");
 const selectOrdenacao = document.getElementById("select-ordenacao");
 
 let idEmEdicao = null;
+let elementoAntesDoModal = null;
 let ordenacaoAtual = "criacao";
 
 let tarefas = [];
@@ -286,17 +288,19 @@ function entrarModoEdicao(id) {
   campoPrioridade.value = tarefa.prioridade;
   campoPrazo.value = tarefa.prazo;
 
-  btnSalvarTarefa.textContent = "Salvar alterações";
-  modal.hidden = false;
+  abrirModal("edicao");
+}
+
+function limparErros() {
+  document.querySelectorAll("#form-tarefa .erro").forEach((erro) => {
+    erro.textContent = "";
+  });
 }
 
 function validarFormulario() {
   let valido = true;
 
-  document.getElementById("erro-descricao").textContent = "";
-  document.getElementById("erro-categoria").textContent = "";
-  document.getElementById("erro-prioridade").textContent = "";
-  document.getElementById("erro-prazo").textContent = "";
+  limparErros();
 
   if (campoDescricao.value.trim() === "") {
     document.getElementById("erro-descricao").textContent = "Informe uma descrição.";
@@ -318,19 +322,45 @@ function validarFormulario() {
   return valido;
 }
 
-btnNovaTarefa.addEventListener("click", () => {
+// Abre o modal no modo "nova" ou "edicao" e leva o foco para o primeiro campo.
+// Guarda o elemento que estava em foco para devolvê-lo ao fechar.
+function abrirModal(modo) {
+  const editando = modo === "edicao";
+  tituloModal.textContent = editando ? "Editar tarefa" : "Nova tarefa";
+  btnSalvarTarefa.textContent = editando ? "Salvar alterações" : "Adicionar tarefa";
+
+  elementoAntesDoModal = document.activeElement;
   modal.hidden = false;
-});
+  campoDescricao.focus();
+}
 
 // Fecha o modal e deixa o formulário pronto para uma nova tarefa
 function fecharModal() {
   modal.hidden = true;
   formTarefa.reset();
+  limparErros();
   idEmEdicao = null;
-  btnSalvarTarefa.textContent = "Adicionar tarefa";
+
+  // Devolve o foco ao botão que abriu o modal, se ele ainda estiver na tela
+  if (elementoAntesDoModal && document.body.contains(elementoAntesDoModal)) {
+    elementoAntesDoModal.focus();
+  }
+  elementoAntesDoModal = null;
 }
 
+btnNovaTarefa.addEventListener("click", () => abrirModal("nova"));
+
 btnFecharModal.addEventListener("click", fecharModal);
+
+// Fecha ao clicar no fundo escuro, fora da caixa do formulário
+modal.addEventListener("click", (evento) => {
+  if (evento.target === modal) fecharModal();
+});
+
+// Fecha com a tecla Esc
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape" && !modal.hidden) fecharModal();
+});
 
 formTarefa.addEventListener("submit", (evento) => {
   evento.preventDefault();
