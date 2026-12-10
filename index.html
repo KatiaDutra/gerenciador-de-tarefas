@@ -1,211 +1,86 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FocoCerto</title>
-    <link rel="icon" href="FocoCerto.png" type="image/png">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/login.css">
-    <link rel="stylesheet" href="css/dashboard.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
-    <script type="module" src="js/script.js"></script>
-    <script type="module" src="js/auth.js"></script>    
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Consulta do Tempo</title>
+
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-    <section id="tela-login" class="tela-login" hidden>
-        <div class="login__caixa">
-            <img src="FocoCerto.png" alt="FocoCerto" class="login__logo">
-            <h1 id="login-titulo">Entrar</h1>
+	
+	<header class="cabecalho">
+		<h1 class="cabecalho__titulo">Consulta do Tempo</h1>
+		<p class="cabecalho__subtitulo">Condições atuais e previsão para os próximos 5 dias</p>
+	</header>
 
-            <form id="form-login" novalidate>
-                <label for="login-email">E-mail</label>
-                <input type="email" id="login-email" autocomplete="email" required>
+	<main class="layout">
+		
+		<div class="coluna coluna--busca">
+			
+			<section class="area" id="area-busca" aria-labelledby="titulo-busca">
+				<h2 class="area__titulo" id="titulo-busca">Pesquisar cidade</h2>
+				<form id="form-busca" class="busca" novalidate>
+					<label for="campo-cidade" class="busca__rotulo">Nome da cidade</label>
+					<div class="busca__linha">
+						<input type="text" id="campo-cidade" class="busca__campo"
+							placeholder="Ex.: Porto Alegre" autocomplete="off">
+						<button type="submit" id="botao-buscar" class="botao">Buscar</button>
+					</div>
+				</form>
+			</section>
 
-                <label for="login-senha">Senha</label>
-                <input type="password" id="login-senha" autocomplete="current-password" required>
+			<p id="mensagem" class="mensagem mensagem--info" role="status" aria-live="polite">
+				Pesquise uma cidade para começar.
+			</p>
 
-                <p id="mensagem-login" class="login__mensagem" aria-live="polite"></p>
+			<section class="area" id="area-resultados" aria-labelledby="titulo-resultados">
+				<h2 class="area__titulo" id="titulo-resultados">Localidades encontradas</h2>
+				<div id="resultados">
+					<p class="vazio">Os resultados da pesquisa aparecem aqui.</p>
+				</div>
+			</section>
 
-                <button type="submit" id="btn-login">Entrar</button>
-            </form>
+			<section class="area" id="area-favoritos" aria-labelledby="titulo-favoritos">
+				<h2 class="area__titulo" id="titulo-favoritos">Cidades favoritas</h2>
+				<div id="favoritos">
+					<p class="vazio">Nenhuma cidade favorita ainda.</p>
+				</div>
+			</section>
+		</div>
 
-            <div class="login__rodape">
-                <button type="button" id="btn-esqueci" class="login__link">Esqueci minha senha</button>
-                <p><span id="texto-alternar">Ainda não tem conta?</span>
-                    <button type="button" id="btn-alternar" class="login__link">Criar conta</button></p>
-            </div>
-        </div>
-    </section>
+		<div class="coluna coluna--clima">
 
-    <div class="app" hidden>
+			<section class="area area--destaque" id="area-atual" aria-labelledby="titulo-atual">
+				<h2 class="area__titulo" id="titulo-atual">Tempo agora</h2>
+				<div id="tempo-atual">
+					<p class="vazio">Selecione uma cidade para ver as condições atuais.</p>
+				</div>
+			</section>
 
-        <aside class="sidebar">
-                <div class="sidebar__brand">
-                    <img src="FocoCerto.png" alt="FocoCerto" class="sidebar__logo">
-                </div>
+			<section class="area" id="area-previsao" aria-labelledby="titulo-previsao">
+				<h2 class="area__titulo" id="titulo-previsao">Próximos 5 dias</h2>
+				<div id="previsao">
+					<p class="vazio">A previsão aparece depois que você selecionar uma cidade.</p>
+				</div>
+			</section>
+		</div>
+	</main>
 
-                <button id="btn-nova-tarefa" class="botao botao--principal">+ Nova Tarefa</button>
+	<footer class="rodape">
+		<p>
+			Dados meteorológicos fornecidos por
+			<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>
+			(licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).
+		</p>
+	</footer>
 
-                <fieldset class="sidebar__filtro">
-                    <legend>Situação</legend>
-                    <button type="button" class="filtro-situacao filtro-situacao--ativo" data-filtro="todas" aria-pressed="true">Todas</button>
-                    <button type="button" class="filtro-situacao" data-filtro="pendente" aria-pressed="false">Pendentes</button>
-                    <button type="button" class="filtro-situacao" data-filtro="concluida" aria-pressed="false">Concluídas</button>
-                </fieldset>
-
-                <div class="sidebar__ordenacao">
-                    <label for="select-ordenacao">Ordenar por</label>
-                    <select id="select-ordenacao">
-                        <option value="criacao">Mais recentes</option>
-                        <option value="prioridade">Prioridade</option>
-                        <option value="prazo">Prazo</option>
-                    </select>
-                </div>
-
-                <div class="sidebar__categorias">
-                    <h3>Categorias</h3>
-                    <ul id="lista-categorias"></ul>
-
-                    <div id="acoes-categoria" class="acoes-categoria" hidden>
-                        <button type="button" id="btn-renomear-categoria" class="acoes-categoria__botao">Renomear</button>
-                        <button type="button" id="btn-excluir-categoria" class="acoes-categoria__botao acoes-categoria__botao--excluir">Excluir</button>
-                    </div>
-
-                    <form id="form-renomear-categoria" class="form-renomear" novalidate hidden>
-                        <label for="campo-renomear-categoria">Novo nome da categoria</label>
-                        <input type="text" id="campo-renomear-categoria">
-                        <div class="form-renomear__botoes">
-                            <button type="submit">Salvar</button>
-                            <button type="button" id="btn-cancelar-renomear">Cancelar</button>
-                        </div>
-                    </form>
-
-                    <p id="mensagem-categoria" class="erro" role="status"></p>
-
-                    <form id="form-categoria">
-                        <input type="text" id="nova-categoria" placeholder="Nova categoria">
-                        <button type="submit">+</button>
-                    </form>
-                </div>
-
-                <button type="button" id="btn-excluir-concluidas" class="botao--fantasma">Excluir concluídas</button>
-
-                <div class="sidebar__usuario">
-                    <span id="usuario-email"></span>
-                    <button type="button" id="btn-sair">Sair</button>
-                </div>
-        </aside>
-
-        <main class="conteudo">
-            <h1>Gerenciador de Tarefas</h1>
-            <nav class="abas">
-                <button type="button" class="aba aba--ativa" data-aba="tarefas">Tarefas</button>
-                <button type="button" class="aba" data-aba="estatisticas">Estatísticas</button>
-            </nav>
-
-            <div id="painel-tarefas">
-                <section class="indicadores">
-                    <div class="indicador">Total: <span id="total-tarefas">0</span></div>
-                    <div class="indicador">Pendentes: <span id="pendentes-tarefas">0</span></div>
-                    <div class="indicador">Concluídas: <span id="concluidas-tarefas">0</span></div>
-                    <div class="indicador indicador--atraso">Atrasadas: <span id="atrasadas-tarefas">0</span></div>
-                    <div class="indicador">Tarefas Concluídas: <span id="percentual-tarefas">0%</span></div>
-                </section>
-                <section id="lista-tarefas" class="grid-tarefas"></section>
-                <p id="estado-vazio">Nenhuma tarefa cadastrada. Adicione uma tarefa para começar!</p>
-            </div>
-
-            <section id="painel-estatisticas" hidden>
-                <p id="estatisticas-vazio" class="estatisticas__vazio" hidden>Cadastre algumas tarefas para ver suas estatísticas aqui.</p>
-
-                <div id="estatisticas-conteudo">
-                    <div class="kpis">
-                        <div class="kpi">
-                            <span class="kpi__valor" id="kpi-taxa">0%</span>
-                            <span class="kpi__rotulo">Taxa de conclusão</span>
-                        </div>
-                        <div class="kpi">
-                            <span class="kpi__valor" id="kpi-semana">0</span>
-                            <span class="kpi__rotulo">Concluídas nos últimos 7 dias</span>
-                        </div>
-                        <div class="kpi">
-                            <span class="kpi__valor" id="kpi-tempo">—</span>
-                            <span class="kpi__rotulo">Tempo médio para concluir</span>
-                        </div>
-                        <div class="kpi">
-                            <span class="kpi__valor" id="kpi-prazo">—</span>
-                            <span class="kpi__rotulo">Concluídas dentro do prazo</span>
-                        </div>
-                    </div>
-
-                    <div class="graficos">
-                        <figure class="grafico grafico--largo">
-                            <figcaption>Criadas x concluídas por semana</figcaption>
-                            <div class="grafico__area"><canvas id="grafico-semanas"></canvas></div>
-                        </figure>
-                        <figure class="grafico">
-                            <figcaption>Situação atual</figcaption>
-                            <div class="grafico__area"><canvas id="grafico-situacao"></canvas></div>
-                        </figure>
-                        <figure class="grafico">
-                            <figcaption>Pendentes por prioridade</figcaption>
-                            <div class="grafico__area"><canvas id="grafico-prioridades"></canvas></div>
-                        </figure>
-                        <figure class="grafico">
-                            <figcaption>Categorias com mais tarefas</figcaption>
-                            <div class="grafico__area"><canvas id="grafico-categorias"></canvas></div>
-                        </figure>
-                        <figure class="grafico">
-                            <figcaption>Proporção por categoria</figcaption>
-                            <div class="grafico__area"><canvas id="grafico-proporcao"></canvas></div>
-                        </figure>
-                    </div>
-
-                    <p class="estatisticas__nota">O tempo médio, as concluídas por semana e o percentual dentro do prazo consideram as tarefas concluídas a partir desta atualização.</p>
-                </div>
-            </section>
-
-        </main>
-    </div>        
-
-    <p id="aviso" class="aviso" role="alert" hidden></p>
-
-    <div id="modal-tarefa" class="modal" hidden>
-        <div class="modal__conteudo" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
-            <h2 id="modal-titulo">Nova tarefa</h2>
-
-            <form id="form-tarefa" novalidate>
-                <label for="descricao">Descrição</label>
-                <input type="text" id="descricao" required>
-                <span class="erro" id="erro-descricao"></span>
-
-                <label for="categoria">Categoria</label>
-                <select id="categoria" required>
-                    <option value="">Selecione</option>
-                </select>
-                <span class="erro" id="erro-categoria"></span>
-
-                <label for="prioridade">Prioridade</label>
-                <select id="prioridade" required>
-                    <option value="">Selecione</option>
-                    <option value="baixa">Baixa</option>
-                    <option value="media">Média</option>
-                    <option value="alta">Alta</option>
-                </select>
-                <span class="erro" id="erro-prioridade"></span>
-
-                <label for="prazo">Data de conclusão</label>
-                <input type="date" id="prazo" required>
-                <span class="erro" id="erro-prazo"></span>
-
-                <button type="submit" id="btn-salvar-tarefa">Adicionar tarefa</button>
-                <button type="button" id="btn-fechar-modal">Cancelar</button>
-            </form>
-        </div>
-    </div>
+	<script src="js/api.js"></script>
+	<script src="js/clima.js"></script>
+	<script src="js/favoritos.js"></script>
+	<script src="js/script.js"></script>
 </body>
-
 </html>
