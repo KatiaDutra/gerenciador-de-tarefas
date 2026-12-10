@@ -1,11 +1,19 @@
 rules_version = '2';
 
-// Cada usuário tem um único documento em "usuarios", com o próprio uid
-// como identificador. Só quem está logado com esse uid pode ler ou gravar.
+// Estrutura:
+//   usuarios/{uid}                    -> categorias do usuário
+//   usuarios/{uid}/tarefas/{idTarefa} -> uma tarefa por documento
+//
+// Só quem está logado com o mesmo uid pode ler ou gravar o próprio documento
+// e as próprias tarefas.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /usuarios/{usuarioId} {
       allow read, write: if request.auth != null && request.auth.uid == usuarioId;
+
+      match /tarefas/{tarefaId} {
+        allow read, write: if request.auth != null && request.auth.uid == usuarioId;
+      }
     }
   }
 }

@@ -66,9 +66,18 @@ gerenciador-de-tarefas/
 
 O código é dividido em módulos JavaScript (`import`/`export`), cada um com uma responsabilidade. As regras de negócio (`tarefas.js`, `categorias.js`) não desenham a tela, e quem desenha (`tela.js`) não grava no banco. Toda alteração passa por `alterarDados()` em `dados.js`, que mostra a mudança na hora e a desfaz se o Firestore não confirmar a gravação.
 
+### Dados no Firestore
+
+```
+usuarios/{uid}                    -> { categorias: [...] }
+usuarios/{uid}/tarefas/{idTarefa} -> uma tarefa por documento
+```
+
+Cada tarefa fica no seu próprio documento. Assim, cada alteração grava só o que mudou (em um lote, que dá certo por inteiro ou não muda nada), duas abas ou aparelhos abertos ao mesmo tempo não apagam o trabalho um do outro, e a lista de tarefas não tem limite de tamanho. Contas criadas na versão anterior, que guardava todas as tarefas numa lista dentro do documento do usuário, são migradas automaticamente no primeiro acesso.
+
 ## Segurança
 
-- **Regras do Firestore:** o arquivo [`firestore.rules`](firestore.rules) garante que cada pessoa só consiga ler e gravar o próprio documento. A chave do Firebase que aparece em `firebase.js` é pública por natureza; quem protege os dados são essas regras.
+- **Regras do Firestore:** o arquivo [`firestore.rules`](firestore.rules) garante que cada pessoa só consiga ler e gravar o próprio documento e as próprias tarefas. A chave do Firebase que aparece em `firebase.js` é pública por natureza; quem protege os dados são essas regras.
 - **Textos digitados:** a descrição e a categoria passam pela função `escaparHtml` antes de aparecer na tela, para que nada que o usuário digitar seja executado como código.
 
 ## Desafios e aprendizados
