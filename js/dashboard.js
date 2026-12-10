@@ -89,9 +89,26 @@ function dadosPorSemana(tarefas, quantidade = 8) {
   return semanas;
 }
 
+// Monta um texto com os mesmos números do gráfico, para quem usa leitor de tela.
+// Ex.: "Situação atual. Concluídas: 4, Pendentes no prazo: 3, Atrasadas: 1."
+function descreverGrafico(titulo, { labels, datasets }) {
+  const partes = datasets.map((conjunto) => {
+    const valores = labels.map((rotulo, i) => `${rotulo}: ${conjunto.data[i]}`).join(", ");
+    return datasets.length > 1 ? `${conjunto.label} (${valores})` : valores;
+  });
+  return `${titulo}. ${partes.join(". ")}.`;
+}
+
 function desenhar(id, configuracao) {
+  const canvas = document.getElementById(id);
+  const titulo = canvas.closest("figure").querySelector("figcaption").textContent;
+
+  // O <canvas> é só uma imagem; o leitor de tela lê o aria-label no lugar dela
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", descreverGrafico(titulo, configuracao.data));
+
   if (graficos[id]) graficos[id].destroy();
-  graficos[id] = new Chart(document.getElementById(id), configuracao);
+  graficos[id] = new Chart(canvas, configuracao);
 }
 
 const opcoesBase = {

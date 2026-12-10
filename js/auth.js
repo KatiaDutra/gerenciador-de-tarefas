@@ -37,7 +37,11 @@ function traduzirErro(codigo) {
     "auth/operation-not-allowed": "O login por e-mail e senha não está ativado no Firebase.",
     "auth/configuration-not-found": "O Authentication ainda não foi ativado no Firebase."
   };
-  console.error("Erro do Firebase:", codigo);
+  // Erros comuns (senha errada, e-mail inválido...) já têm mensagem própria;
+  // só os inesperados vão para o console, para ajudar a investigar
+  if (!mensagens[codigo]) {
+    console.error("Erro inesperado do Firebase:", codigo);
+  }
   return mensagens[codigo] || "Algo deu errado (" + codigo + "). Tente novamente.";
 }
 
