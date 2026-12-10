@@ -2,6 +2,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/fireba
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 
+// Configuração do projeto no Firebase.
+// Estes valores não são segredo: em apps web eles sempre ficam visíveis no
+// navegador, porque servem só para identificar o projeto. Quem protege os
+// dados são as regras do Firestore (firestore.rules) e o login do usuário.
+// Documentação: https://firebase.google.com/docs/projects/api-keys
 const firebaseConfig = {
   apiKey: "AIzaSyC-52lKamy7Dsi1h9HMjdFBYMroYKx35KE",
   authDomain: "fococerto-67138.firebaseapp.com",

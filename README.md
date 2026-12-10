@@ -4,9 +4,23 @@
 
 # FocoCerto
 
-Gerenciador de tarefas com login e uma aba de estatísticas sobre as próprias tarefas.
+Gerenciador de tarefas com login, busca, categorias e uma aba de estatísticas sobre as próprias tarefas.
 
-🔗 **Acesse:** https://katiadutra.github.io/gerenciador-de-tarefas/
+## Avalie em 2 minutos
+
+1. Acesse **https://katiadutra.github.io/gerenciador-de-tarefas/**
+2. Na tela de login, clique em **Ver demonstração**: não é preciso criar conta.
+3. A conta de demonstração já vem com 12 tarefas de exemplo, incluindo atrasadas e concluídas. Teste à vontade; se todas forem excluídas, os exemplos voltam no próximo acesso.
+
+Para entrar manualmente na demonstração: `demonstracao@fococerto.app` / `fococerto-demo`.
+
+| Tarefas | Estatísticas |
+|---|---|
+| ![Lista de tarefas com filtros, busca e indicadores](docs/capturas/tarefas.png) | ![Aba de estatísticas com indicadores e gráficos](docs/capturas/estatisticas.png) |
+
+| Login | Celular |
+|---|---|
+| ![Tela de login com o botão Ver demonstração](docs/capturas/login.png) | ![Lista de tarefas no celular](docs/capturas/celular.png) |
 
 ## Sobre o projeto
 
@@ -16,12 +30,14 @@ Depois de terminar o exercício, decidi continuar evoluindo o projeto para prati
 
 ## O que o app faz
 
-- Cadastro e login com e-mail e senha, com opção de recuperar a senha
+- Cadastro e login com e-mail e senha, com opção de recuperar a senha, e acesso de demonstração sem cadastro
 - Cada usuário vê apenas as próprias tarefas, que ficam salvas na nuvem
-- Cadastrar, editar, concluir e excluir tarefas
+- Cadastrar, editar, concluir e excluir tarefas, com confirmação antes de excluir
 - Criar, renomear e excluir categorias (uma categoria com tarefas não pode ser excluída, para nenhuma tarefa ficar sem categoria)
+- Buscar tarefas por texto, sem diferenciar maiúsculas nem acentos
 - Filtrar por situação e por categoria, e ordenar por mais recentes, prioridade ou prazo
 - Destaque para tarefas atrasadas
+- Se o salvamento falhar (por exemplo, sem internet), a alteração é desfeita na tela e um aviso explica o motivo
 - Aba de estatísticas com:
   - taxa de conclusão, tarefas concluídas na última semana, tempo médio para concluir e percentual concluído no prazo
   - gráfico de tarefas criadas x concluídas por semana
@@ -43,8 +59,13 @@ Depois de terminar o exercício, decidi continuar evoluindo o projeto para prati
 gerenciador-de-tarefas/
 ├── index.html          # tela de login, app e formulário de tarefa
 ├── firestore.rules     # regras de segurança do banco de dados
+├── CHANGELOG.md        # histórico de versões
+├── TESTES.md           # roteiro de testes manuais
+├── .editorconfig       # padrão de formatação dos arquivos
 ├── assets/
 │   └── FocoCerto.png   # logo
+├── docs/
+│   └── capturas/       # capturas de tela usadas neste README
 ├── css/
 │   ├── style.css       # layout, tarefas, filtros e formulário
 │   ├── login.css       # tela de login
@@ -60,11 +81,24 @@ gerenciador-de-tarefas/
     ├── categorias.js   # criar, renomear e excluir categorias
     ├── formulario.js   # janela de criar e editar tarefa
     ├── confirmacao.js  # janela de confirmação de exclusão
+    ├── demonstracao.js # conta de demonstração e tarefas de exemplo
     ├── dashboard.js    # cálculos e gráficos da aba de estatísticas
     └── utils.js        # funções de apoio (datas e escaparHtml)
 ```
 
-O código é dividido em módulos JavaScript (`import`/`export`), cada um com uma responsabilidade. As regras de negócio (`tarefas.js`, `categorias.js`) não desenham a tela, e quem desenha (`tela.js`) não grava no banco. Toda alteração passa por `alterarDados()` em `dados.js`, que mostra a mudança na hora e a desfaz se o Firestore não confirmar a gravação.
+## Decisões técnicas
+
+**Módulos com uma responsabilidade cada.** O JavaScript usa módulos (`import`/`export`). As regras de negócio (`tarefas.js`, `categorias.js`) não desenham a tela, e quem desenha (`tela.js`) não grava no banco.
+
+**A tela nunca mostra o que não foi salvo.** Toda alteração passa por `alterarDados()` em `dados.js`: a mudança aparece na hora (para o app continuar rápido) e, se o Firestore não confirmar a gravação, os dados voltam a ser como antes e um aviso é exibido. Essa técnica é chamada de atualização otimista com reversão.
+
+**Janelas nativas e acessíveis.** A confirmação de exclusão usa o elemento `<dialog>` do HTML, que já prende o foco do teclado, fecha com Esc e escurece o fundo. Os gráficos recebem uma descrição em texto gerada a partir dos próprios dados.
+
+**Busca sem acentos.** A função `normalizarTexto()` remove acentos e maiúsculas do texto digitado e da descrição antes de comparar, para que "medica" encontre "Consulta Médica".
+
+**Datas no horário local.** Prazos e conclusões usam a data do fuso do usuário (`dataLocal()`), e não a data UTC, que fazia tarefas aparecerem como atrasadas antes da hora à noite.
+
+**Demonstração com datas relativas.** As tarefas de exemplo são calculadas a partir do dia de hoje, então a demonstração sempre tem tarefas atrasadas, no prazo e concluídas nas últimas semanas.
 
 ### Dados no Firestore
 
@@ -79,6 +113,18 @@ Cada tarefa fica no seu próprio documento. Assim, cada alteração grava só o 
 
 - **Regras do Firestore:** o arquivo [`firestore.rules`](firestore.rules) garante que cada pessoa só consiga ler e gravar o próprio documento e as próprias tarefas. A chave do Firebase que aparece em `firebase.js` é pública por natureza; quem protege os dados são essas regras.
 - **Textos digitados:** a descrição e a categoria passam pela função `escaparHtml` antes de aparecer na tela, para que nada que o usuário digitar seja executado como código.
+- **Conta de demonstração:** o e-mail e a senha ficam no código de propósito. A conta só guarda tarefas de exemplo, e as regras do Firestore impedem que ela acesse os dados de outras pessoas.
+
+## Acessibilidade
+
+- Todas as ações funcionam pelo teclado: filtros, categorias e abas são botões, e as janelas abrem com o foco no lugar certo e fecham com Esc.
+- Filtros e abas informam o estado ao leitor de tela (`aria-pressed`, `role="tab"`, `aria-selected`).
+- Os títulos seguem a hierarquia correta (`h1` e `h2`) e os gráficos têm descrição em texto.
+- Avisos de erro usam `role="alert"`, para serem anunciados assim que aparecem.
+
+## Testes
+
+O roteiro com 17 cenários de teste manual, com o passo a passo e o resultado esperado de cada um, está em [TESTES.md](TESTES.md).
 
 ## Desafios e aprendizados
 
@@ -92,6 +138,8 @@ Cada tarefa fica no seu próprio documento. Assim, cada alteração grava só o 
 
 **Responsividade.** No celular, a barra lateral ficava enorme e empurrava as tarefas para baixo. Reorganizei o layout para que as ações menos usadas fiquem no rodapé.
 
+**Revisar o próprio código.** Antes da avaliação final, revisei o projeto como um avaliador faria. Encontrei uma falha de segurança (textos digitados podiam ser executados como HTML), um bug na ordenação e muito código repetido. Corrigi cada problema em um commit próprio, ligado a uma issue, e fiz a maior mudança, a divisão do `script.js` em módulos, numa branch com Pull Request. Aprendi a usar o `git revert` para desfazer um commit enviado por engano sem apagar o histórico.
+
 ## Como rodar no seu computador
 
 1. Clone o repositório
@@ -100,9 +148,22 @@ Cada tarefa fica no seu próprio documento. Assim, cada alteração grava só o 
 
 Os arquivos JavaScript usam módulos, então não funcionam abrindo o `index.html` direto pela pasta. É preciso usar um servidor local, como o Live Server.
 
+## Limitações conhecidas
+
+- **Conta de demonstração compartilhada:** todos os visitantes usam a mesma conta, então um pode ver ou alterar o que outro fez.
+- **Precisa de internet:** não há modo offline; sem conexão, as alterações não são salvas (e são desfeitas na tela, com aviso).
+- **Estatísticas de conclusão:** o tempo médio e o percentual no prazo só consideram tarefas concluídas depois que o app passou a registrar a data de conclusão.
+- **Testes manuais:** os testes seguem um roteiro manual ([TESTES.md](TESTES.md)); ainda não há testes automatizados.
+
+## Histórico de versões
+
+As mudanças de cada versão estão em [CHANGELOG.md](CHANGELOG.md).
+
 ## Próximos passos
 
 - Adicionar filtros de período na aba de estatísticas
+- Criar testes automatizados para as regras de negócio (`tarefas.js`, `categorias.js`)
+- Permitir uso sem internet, com sincronização quando a conexão voltar
 
 ## Autora
 
