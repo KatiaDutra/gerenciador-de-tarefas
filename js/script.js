@@ -41,9 +41,22 @@ let abaAtual = "tarefas";
 const botoesAba = document.querySelectorAll(".aba");
 const painelTarefas = document.getElementById("painel-tarefas");
 const painelEstatisticas = document.getElementById("painel-estatisticas");
+const aviso = document.getElementById("aviso");
+let temporizadorAviso = null;
 
 const CATEGORIAS_PADRAO = ["Trabalho", "Estudos", "Pessoal", "Saúde", "Casa"];
 let usuarioId = null;
+
+// Mostra uma mensagem de erro na parte de baixo da tela por alguns segundos.
+// role="alert" no HTML faz o leitor de tela anunciar a mensagem.
+function mostrarAviso(texto) {
+  aviso.textContent = texto;
+  aviso.hidden = false;
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(() => {
+    aviso.hidden = true;
+  }, 6000);
+}
 
 async function salvarDados() {
   if (!usuarioId) return;
@@ -51,7 +64,7 @@ async function salvarDados() {
     await setDoc(doc(db, "usuarios", usuarioId), { tarefas, categorias });
   } catch (erro) {
     console.error("Erro ao salvar no Firestore:", erro);
-    alert("Não foi possível salvar suas alterações. Verifique sua conexão e tente novamente.");
+    mostrarAviso("Não foi possível salvar suas alterações. Verifique sua conexão e tente novamente.");
   }
 }
 
