@@ -268,6 +268,61 @@ h1 {
   display: none;
 }
 
+.confirmacao {
+  width: calc(100% - 32px);
+  max-width: 380px;
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  color: var(--cor-texto);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.confirmacao::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.confirmacao__caixa {
+  padding: 24px;
+}
+
+.confirmacao__caixa h2 {
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+}
+
+.confirmacao__caixa p {
+  color: var(--cor-texto-suave);
+  line-height: 1.4;
+}
+
+.confirmacao__botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.confirmacao__botoes button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirmacao__cancelar {
+  border: 1px solid #E5E7EB;
+  background: var(--cor-card);
+  color: var(--cor-texto);
+}
+
+.confirmacao__confirmar {
+  border: 1px solid var(--cor-excluir);
+  background: var(--cor-excluir);
+  color: white;
+}
+
 .modal {
   position: fixed;
   top: 0;

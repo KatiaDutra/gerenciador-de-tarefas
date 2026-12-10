@@ -3,6 +3,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/f
 import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 import { atualizarDashboard } from "./dashboard.js";
 import { escaparHtml, dataLocal, estaAtrasada } from "./utils.js";
+import { confirmar } from "./confirmacao.js";
 
 const modal = document.getElementById("modal-tarefa");
 const tituloModal = document.getElementById("modal-titulo");
@@ -188,7 +189,7 @@ function renomearCategoria(nomeAtual, nomeNovo) {
   atualizarIndicadores();
 }
 
-function excluirCategoria(nome) {
+async function excluirCategoria(nome) {
   const emUso = tarefas.filter((tarefa) => tarefa.categoria === nome).length;
 
   // Não apaga uma categoria em uso, para nenhuma tarefa ficar sem categoria
@@ -198,7 +199,9 @@ function excluirCategoria(nome) {
     return;
   }
 
-  const confirmou = confirm(`Excluir a categoria "${nome}"?`);
+  const confirmou = await confirmar(`A categoria "${nome}" será excluída.`, {
+    titulo: "Excluir categoria?"
+  });
   if (!confirmou) return;
 
   categorias = categorias.filter((categoria) => categoria !== nome);
@@ -314,8 +317,13 @@ function atualizarTarefa(id) {
   salvarDados();
 }
 
-function excluirTarefa(id) {
-  const confirmou = confirm("Deseja realmente excluir esta tarefa?");
+async function excluirTarefa(id) {
+  const tarefa = tarefas.find((t) => t.id === id);
+  if (!tarefa) return;
+
+  const confirmou = await confirmar(`"${tarefa.descricao}" será excluída. Essa ação não pode ser desfeita.`, {
+    titulo: "Excluir tarefa?"
+  });
   if (!confirmou) return;
 
   tarefas = tarefas.filter((tarefa) => tarefa.id !== id);
@@ -453,11 +461,14 @@ listaTarefas.addEventListener("click", (evento) => {
   }
 });
 
-btnExcluirConcluidas.addEventListener("click", () => {
+btnExcluirConcluidas.addEventListener("click", async () => {
   const quantidadeConcluidas = tarefas.filter((t) => t.situacao === "concluida").length;
   if (quantidadeConcluidas === 0) return;
 
-  const confirmou = confirm(`Excluir ${quantidadeConcluidas} tarefa(s) concluída(s)?`);
+  const confirmou = await confirmar(
+    `${quantidadeConcluidas} tarefa(s) concluída(s) serão excluídas. Essa ação não pode ser desfeita.`,
+    { titulo: "Excluir concluídas?", textoConfirmar: "Excluir todas" }
+  );
   if (!confirmou) return;
 
   tarefas = tarefas.filter((t) => t.situacao !== "concluida");
