@@ -1,8 +1,8 @@
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
-import { atualizarDashboard, dataLocal } from "./dashboard.js";
-import { escaparHtml } from "./utils.js";
+import { atualizarDashboard } from "./dashboard.js";
+import { escaparHtml, dataLocal, estaAtrasada } from "./utils.js";
 
 const modal = document.getElementById("modal-tarefa");
 const btnNovaTarefa = document.getElementById("btn-nova-tarefa");
@@ -55,14 +55,6 @@ async function salvarDados() {
   }
 }
 
-function salvarTarefas() {
-  salvarDados();
-}
-
-function salvarCategorias() {
-  salvarDados();
-}
-
 async function carregarDados() {
   const documento = await getDoc(doc(db, "usuarios", usuarioId));
   if (documento.exists()) {
@@ -91,9 +83,7 @@ function limparTela() {
   tarefas = [];
   categorias = [...CATEGORIAS_PADRAO];
   filtroCategoriaAtual = null;
-  idEmEdicao = null;
-  modal.hidden = true;
-  formTarefa.reset();
+  fecharModal();
   exibirCategorias();
   exibirTarefas();
   atualizarIndicadores();
@@ -103,11 +93,6 @@ function pesoPrioridade(prioridade) {
   if (prioridade === "alta") return 0;
   if (prioridade === "media") return 1;
   return 2;
-}
-
-function estaAtrasada(tarefa) {
-  if (tarefa.situacao !== "pendente") return false;
-  return tarefa.prazo < dataLocal();
 }
 
 function formatarData(dataISO) {
@@ -237,7 +222,7 @@ function adicionarTarefa() {
   };
 
   tarefas.push(novaTarefa);
-  salvarTarefas();
+  salvarDados();
 }
 
 function atualizarTarefa(id) {
@@ -249,7 +234,7 @@ function atualizarTarefa(id) {
   tarefa.prioridade = campoPrioridade.value;
   tarefa.prazo = campoPrazo.value;
 
-  salvarTarefas();
+  salvarDados();
 }
 
 function excluirTarefa(id) {
@@ -257,7 +242,7 @@ function excluirTarefa(id) {
   if (!confirmou) return;
 
   tarefas = tarefas.filter((tarefa) => tarefa.id !== id);
-  salvarTarefas();
+  salvarDados();
   exibirTarefas();
   atualizarIndicadores();
 }
@@ -272,7 +257,7 @@ function alternarConclusao(id) {
     tarefa.concluidaEm = dataLocal();
   }
 
-  salvarTarefas();
+  salvarDados();
   exibirTarefas();
   atualizarIndicadores();
 }
@@ -324,12 +309,15 @@ btnNovaTarefa.addEventListener("click", () => {
   modal.hidden = false;
 });
 
-btnFecharModal.addEventListener("click", () => {
+// Fecha o modal e deixa o formulário pronto para uma nova tarefa
+function fecharModal() {
   modal.hidden = true;
   formTarefa.reset();
   idEmEdicao = null;
   btnSalvarTarefa.textContent = "Adicionar tarefa";
-});
+}
+
+btnFecharModal.addEventListener("click", fecharModal);
 
 formTarefa.addEventListener("submit", (evento) => {
   evento.preventDefault();
@@ -343,11 +331,7 @@ formTarefa.addEventListener("submit", (evento) => {
 
   exibirTarefas();
   atualizarIndicadores();
-
-  modal.hidden = true;
-  formTarefa.reset();
-  idEmEdicao = null;
-  btnSalvarTarefa.textContent = "Adicionar tarefa";
+  fecharModal();
 });
 
 listaTarefas.addEventListener("click", (evento) => {
@@ -372,7 +356,7 @@ btnExcluirConcluidas.addEventListener("click", () => {
   if (!confirmou) return;
 
   tarefas = tarefas.filter((t) => t.situacao !== "concluida");
-  salvarTarefas();
+  salvarDados();
   exibirTarefas();
   atualizarIndicadores();
 });
@@ -415,7 +399,7 @@ formCategoria.addEventListener("submit", (evento) => {
   }
 
   categorias.push(novaCategoria);
-  salvarCategorias();
+  salvarDados();
   exibirCategorias();
 
   campoNovaCategoria.value = "";

@@ -1,3 +1,5 @@
+import { dataLocal, estaAtrasada } from "./utils.js";
+
 const CORES = {
   azul: "#2563EB",
   verde: "#16A34A",
@@ -9,14 +11,6 @@ const CORES = {
 const PALETA = ["#2563EB", "#16A34A", "#F59E0B", "#DC2626", "#7C3AED", "#0891B2", "#DB2777", "#65A30D", "#EA580C", "#475569"];
 
 const graficos = {};
-
-// Data no fuso do próprio usuário, no formato AAAA-MM-DD
-export function dataLocal(data = new Date()) {
-  const ano = data.getFullYear();
-  const mes = String(data.getMonth() + 1).padStart(2, "0");
-  const dia = String(data.getDate()).padStart(2, "0");
-  return `${ano}-${mes}-${dia}`;
-}
 
 function dataCriacao(tarefa) {
   return dataLocal(new Date(tarefa.id));
@@ -34,10 +28,6 @@ function inicioDaSemana(data) {
   const diaDaSemana = (copia.getDay() + 6) % 7; // segunda-feira = 0
   copia.setDate(copia.getDate() - diaDaSemana);
   return copia;
-}
-
-function estaAtrasada(tarefa) {
-  return tarefa.situacao === "pendente" && tarefa.prazo < dataLocal();
 }
 
 function calcularIndicadores(tarefas) {
