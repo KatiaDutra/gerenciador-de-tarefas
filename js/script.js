@@ -159,6 +159,10 @@ function exibirTarefas() {
     tarefasFiltradas.sort((a, b) => pesoPrioridade(a.prioridade) - pesoPrioridade(b.prioridade));
   } else if (ordenacaoAtual === "prazo") {
     tarefasFiltradas.sort((a, b) => a.prazo.localeCompare(b.prazo));
+  } else {
+    // "Mais recentes": o id é o momento da criação (Date.now()),
+    // então o maior id é a tarefa criada por último
+    tarefasFiltradas.sort((a, b) => b.id - a.id);
   }
 
   listaTarefas.innerHTML = "";
