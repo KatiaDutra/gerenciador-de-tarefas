@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="FocoCerto.png" alt="FocoCerto" width="160">
+  <img src="assets/FocoCerto.png" alt="FocoCerto" width="160">
 </p>
 
 # FocoCerto
@@ -43,7 +43,8 @@ Depois de terminar o exercício, decidi continuar evoluindo o projeto para prati
 gerenciador-de-tarefas/
 ├── index.html          # tela de login, app e formulário de tarefa
 ├── firestore.rules     # regras de segurança do banco de dados
-├── FocoCerto.png       # logo
+├── assets/
+│   └── FocoCerto.png   # logo
 ├── css/
 │   ├── style.css       # layout, tarefas, filtros e formulário
 │   ├── login.css       # tela de login

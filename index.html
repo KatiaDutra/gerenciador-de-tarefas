@@ -5,19 +5,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FocoCerto</title>
-    <link rel="icon" href="FocoCerto.png" type="image/png">
+    <link rel="icon" href="assets/FocoCerto.png" type="image/png">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/login.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
     <script type="module" src="js/script.js"></script>
-    <script type="module" src="js/auth.js"></script>    
+    <script type="module" src="js/auth.js"></script>
 </head>
 
 <body>
     <section id="tela-login" class="tela-login" hidden>
         <div class="login__caixa">
-            <img src="FocoCerto.png" alt="FocoCerto" class="login__logo">
+            <img src="assets/FocoCerto.png" alt="FocoCerto" class="login__logo">
             <h1 id="login-titulo">Entrar</h1>
 
             <form id="form-login" novalidate>
@@ -42,83 +42,83 @@
 
     <div class="app" hidden>
 
-        <aside class="sidebar">
-                <div class="sidebar__brand">
-                    <img src="FocoCerto.png" alt="FocoCerto" class="sidebar__logo">
+        <aside class="sidebar" aria-label="Filtros e categorias">
+            <div class="sidebar__brand">
+                <img src="assets/FocoCerto.png" alt="FocoCerto" class="sidebar__logo">
+            </div>
+
+            <button type="button" id="btn-nova-tarefa" class="botao botao--principal">+ Nova Tarefa</button>
+
+            <fieldset class="sidebar__filtro">
+                <legend>Situação</legend>
+                <button type="button" class="filtro-situacao filtro-situacao--ativo" data-filtro="todas" aria-pressed="true">Todas</button>
+                <button type="button" class="filtro-situacao" data-filtro="pendente" aria-pressed="false">Pendentes</button>
+                <button type="button" class="filtro-situacao" data-filtro="concluida" aria-pressed="false">Concluídas</button>
+            </fieldset>
+
+            <div class="sidebar__ordenacao">
+                <label for="select-ordenacao">Ordenar por</label>
+                <select id="select-ordenacao">
+                    <option value="criacao">Mais recentes</option>
+                    <option value="prioridade">Prioridade</option>
+                    <option value="prazo">Prazo</option>
+                </select>
+            </div>
+
+            <div class="sidebar__categorias">
+                <h2 class="sidebar__titulo">Categorias</h2>
+                <ul id="lista-categorias"></ul>
+
+                <div id="acoes-categoria" class="acoes-categoria" hidden>
+                    <button type="button" id="btn-renomear-categoria" class="acoes-categoria__botao">Renomear</button>
+                    <button type="button" id="btn-excluir-categoria" class="acoes-categoria__botao acoes-categoria__botao--excluir">Excluir</button>
                 </div>
 
-                <button id="btn-nova-tarefa" class="botao botao--principal">+ Nova Tarefa</button>
-
-                <fieldset class="sidebar__filtro">
-                    <legend>Situação</legend>
-                    <button type="button" class="filtro-situacao filtro-situacao--ativo" data-filtro="todas" aria-pressed="true">Todas</button>
-                    <button type="button" class="filtro-situacao" data-filtro="pendente" aria-pressed="false">Pendentes</button>
-                    <button type="button" class="filtro-situacao" data-filtro="concluida" aria-pressed="false">Concluídas</button>
-                </fieldset>
-
-                <div class="sidebar__ordenacao">
-                    <label for="select-ordenacao">Ordenar por</label>
-                    <select id="select-ordenacao">
-                        <option value="criacao">Mais recentes</option>
-                        <option value="prioridade">Prioridade</option>
-                        <option value="prazo">Prazo</option>
-                    </select>
-                </div>
-
-                <div class="sidebar__categorias">
-                    <h3>Categorias</h3>
-                    <ul id="lista-categorias"></ul>
-
-                    <div id="acoes-categoria" class="acoes-categoria" hidden>
-                        <button type="button" id="btn-renomear-categoria" class="acoes-categoria__botao">Renomear</button>
-                        <button type="button" id="btn-excluir-categoria" class="acoes-categoria__botao acoes-categoria__botao--excluir">Excluir</button>
+                <form id="form-renomear-categoria" class="form-renomear" novalidate hidden>
+                    <label for="campo-renomear-categoria">Novo nome da categoria</label>
+                    <input type="text" id="campo-renomear-categoria">
+                    <div class="form-renomear__botoes">
+                        <button type="submit">Salvar</button>
+                        <button type="button" id="btn-cancelar-renomear">Cancelar</button>
                     </div>
+                </form>
 
-                    <form id="form-renomear-categoria" class="form-renomear" novalidate hidden>
-                        <label for="campo-renomear-categoria">Novo nome da categoria</label>
-                        <input type="text" id="campo-renomear-categoria">
-                        <div class="form-renomear__botoes">
-                            <button type="submit">Salvar</button>
-                            <button type="button" id="btn-cancelar-renomear">Cancelar</button>
-                        </div>
-                    </form>
+                <p id="mensagem-categoria" class="erro" role="status"></p>
 
-                    <p id="mensagem-categoria" class="erro" role="status"></p>
+                <form id="form-categoria">
+                    <input type="text" id="nova-categoria" placeholder="Nova categoria">
+                    <button type="submit">+</button>
+                </form>
+            </div>
 
-                    <form id="form-categoria">
-                        <input type="text" id="nova-categoria" placeholder="Nova categoria">
-                        <button type="submit">+</button>
-                    </form>
-                </div>
+            <button type="button" id="btn-excluir-concluidas" class="botao--fantasma">Excluir concluídas</button>
 
-                <button type="button" id="btn-excluir-concluidas" class="botao--fantasma">Excluir concluídas</button>
-
-                <div class="sidebar__usuario">
-                    <span id="usuario-email"></span>
-                    <button type="button" id="btn-sair">Sair</button>
-                </div>
+            <div class="sidebar__usuario">
+                <span id="usuario-email"></span>
+                <button type="button" id="btn-sair">Sair</button>
+            </div>
         </aside>
 
         <main class="conteudo">
             <h1>Gerenciador de Tarefas</h1>
-            <nav class="abas">
-                <button type="button" class="aba aba--ativa" data-aba="tarefas">Tarefas</button>
-                <button type="button" class="aba" data-aba="estatisticas">Estatísticas</button>
-            </nav>
+            <div class="abas" role="tablist" aria-label="Visualização">
+                <button type="button" class="aba aba--ativa" id="aba-tarefas" data-aba="tarefas" role="tab" aria-selected="true" aria-controls="painel-tarefas">Tarefas</button>
+                <button type="button" class="aba" id="aba-estatisticas" data-aba="estatisticas" role="tab" aria-selected="false" aria-controls="painel-estatisticas">Estatísticas</button>
+            </div>
 
-            <div id="painel-tarefas">
+            <div id="painel-tarefas" role="tabpanel" aria-labelledby="aba-tarefas">
                 <section class="indicadores">
                     <div class="indicador">Total: <span id="total-tarefas">0</span></div>
                     <div class="indicador">Pendentes: <span id="pendentes-tarefas">0</span></div>
                     <div class="indicador">Concluídas: <span id="concluidas-tarefas">0</span></div>
                     <div class="indicador indicador--atraso">Atrasadas: <span id="atrasadas-tarefas">0</span></div>
-                    <div class="indicador">Tarefas Concluídas: <span id="percentual-tarefas">0%</span></div>
+                    <div class="indicador">Progresso: <span id="percentual-tarefas">0%</span></div>
                 </section>
                 <section id="lista-tarefas" class="grid-tarefas"></section>
                 <p id="estado-vazio">Nenhuma tarefa cadastrada. Adicione uma tarefa para começar!</p>
             </div>
 
-            <section id="painel-estatisticas" hidden>
+            <section id="painel-estatisticas" role="tabpanel" aria-labelledby="aba-estatisticas" hidden>
                 <p id="estatisticas-vazio" class="estatisticas__vazio" hidden>Cadastre algumas tarefas para ver suas estatísticas aqui.</p>
 
                 <div id="estatisticas-conteudo">
@@ -169,7 +169,7 @@
             </section>
 
         </main>
-    </div>        
+    </div>
 
     <p id="aviso" class="aviso" role="alert" hidden></p>
 

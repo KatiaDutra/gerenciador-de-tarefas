@@ -1,0 +1,11 @@
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Configurações locais do editor
+.vscode/
+
+# Dependências e registros, caso o projeto venha a usar ferramentas de build
+node_modules/
+*.log

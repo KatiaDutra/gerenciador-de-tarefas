@@ -120,7 +120,11 @@ async function carregarDados() {
 
 function mostrarAba(aba) {
   abaAtual = aba;
-  botoesAba.forEach((b) => b.classList.toggle("aba--ativa", b.dataset.aba === aba));
+  botoesAba.forEach((b) => {
+    const ativa = b.dataset.aba === aba;
+    b.classList.toggle("aba--ativa", ativa);
+    b.setAttribute("aria-selected", ativa);
+  });
   painelTarefas.hidden = aba !== "tarefas";
   painelEstatisticas.hidden = aba !== "estatisticas";
 
@@ -269,7 +273,7 @@ function exibirTarefas() {
     }
 
     card.innerHTML = `
-      <h3 class="tarefa__descricao">${escaparHtml(tarefa.descricao)}</h3>
+      <h2 class="tarefa__descricao">${escaparHtml(tarefa.descricao)}</h2>
       <p class="tarefa__categoria">${escaparHtml(tarefa.categoria)}</p>
       <p class="tarefa__prioridade">Prioridade: ${{ alta: "Alta", media: "Média", baixa: "Baixa" }[tarefa.prioridade]}</p>
       <p class="tarefa__prazo">Prazo: ${formatarData(tarefa.prazo)}</p>
