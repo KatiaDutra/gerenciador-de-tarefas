@@ -253,6 +253,26 @@ h1 {
   margin-bottom: 4px;
 }
 
+.busca {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 420px;
+}
+
+.busca__rotulo {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.busca__campo {
+  padding: 10px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  background: var(--cor-card);
+  font-size: 1rem;
+}
+
 .grid-tarefas {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

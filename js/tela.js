@@ -2,7 +2,7 @@
 // categorias, abas e avisos. Este módulo não grava nada no banco.
 
 import { estado } from "./estado.js";
-import { escaparHtml, estaAtrasada } from "./utils.js";
+import { escaparHtml, estaAtrasada, normalizarTexto } from "./utils.js";
 import { atualizarDashboard } from "./dashboard.js";
 
 const listaTarefas = document.getElementById("lista-tarefas");
@@ -46,14 +46,17 @@ function formatarData(dataISO) {
   return `${dia}/${mes}/${ano}`;
 }
 
-// Aplica os filtros e a ordenação escolhidos na barra lateral
+// Aplica a busca, os filtros e a ordenação escolhidos
 function tarefasVisiveis() {
+  const termo = normalizarTexto(estado.busca);
+
   const visiveis = estado.tarefas.filter((tarefa) => {
     const passaSituacao =
       estado.filtroSituacao === "todas" || tarefa.situacao === estado.filtroSituacao;
     const passaCategoria =
       !estado.filtroCategoria || tarefa.categoria === estado.filtroCategoria;
-    return passaSituacao && passaCategoria;
+    const passaBusca = termo === "" || normalizarTexto(tarefa.descricao).includes(termo);
+    return passaSituacao && passaCategoria && passaBusca;
   });
 
   if (estado.ordenacao === "prioridade") {
@@ -98,11 +101,18 @@ export function exibirTarefas() {
   mostrarEstadoVazio(visiveis.length);
 }
 
-// Explica por que a lista está vazia: sem tarefas ou sem resultado no filtro
+// Explica por que a lista está vazia: sem tarefas, sem resultado na busca
+// ou sem resultado nos filtros
 function mostrarEstadoVazio(quantidadeExibida) {
-  estadoVazio.textContent = estado.tarefas.length === 0
-    ? "Nenhuma tarefa cadastrada. Adicione uma tarefa para começar!"
-    : "Nenhuma tarefa encontrada com os filtros escolhidos.";
+  if (estado.tarefas.length === 0) {
+    estadoVazio.textContent = "Nenhuma tarefa cadastrada. Adicione uma tarefa para começar!";
+  } else if (estado.busca.trim() !== "") {
+    const filtrosAtivos = estado.filtroSituacao !== "todas" || estado.filtroCategoria !== null;
+    estadoVazio.textContent = `Nenhuma tarefa encontrada para "${estado.busca.trim()}"`
+      + (filtrosAtivos ? " com os filtros escolhidos." : ".");
+  } else {
+    estadoVazio.textContent = "Nenhuma tarefa encontrada com os filtros escolhidos.";
+  }
   estadoVazio.hidden = quantidadeExibida > 0;
 }
 

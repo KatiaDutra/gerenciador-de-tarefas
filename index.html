@@ -114,7 +114,12 @@
                     <div class="indicador indicador--atraso">Atrasadas: <span id="atrasadas-tarefas">0</span></div>
                     <div class="indicador">Progresso: <span id="percentual-tarefas">0%</span></div>
                 </section>
-                <section id="lista-tarefas" class="grid-tarefas"></section>
+                <div class="busca" role="search">
+                    <label for="campo-busca" class="busca__rotulo">Buscar tarefa</label>
+                    <input type="search" id="campo-busca" class="busca__campo" placeholder="Digite parte da descrição" autocomplete="off">
+                </div>
+
+                <section id="lista-tarefas" class="grid-tarefas" aria-live="polite"></section>
                 <p id="estado-vazio">Nenhuma tarefa cadastrada. Adicione uma tarefa para começar!</p>
             </div>
 

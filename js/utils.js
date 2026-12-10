@@ -12,6 +12,16 @@ export function escaparHtml(texto) {
     .replaceAll("'", "&#39;");
 }
 
+// Deixa o texto pronto para comparação: minúsculas e sem acentos,
+// para que "medica" encontre "Consulta Médica"
+export function normalizarTexto(texto) {
+  return String(texto)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
 // Data no fuso do próprio usuário, no formato AAAA-MM-DD
 export function dataLocal(data = new Date()) {
   const ano = data.getFullYear();

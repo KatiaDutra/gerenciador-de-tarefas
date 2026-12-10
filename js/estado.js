@@ -10,6 +10,7 @@ export const estado = {
   categorias: [...CATEGORIAS_PADRAO],
   filtroSituacao: "todas", // "todas", "pendente" ou "concluida"
   filtroCategoria: null, // null = todas as categorias
+  busca: "", // texto digitado no campo de busca
   ordenacao: "criacao", // "criacao", "prioridade" ou "prazo"
   aba: "tarefas" // "tarefas" ou "estatisticas"
 };
@@ -20,5 +21,6 @@ export function reiniciarEstado() {
   estado.tarefas = [];
   estado.categorias = [...CATEGORIAS_PADRAO];
   estado.filtroCategoria = null;
+  estado.busca = "";
   estado.aba = "tarefas";
 }

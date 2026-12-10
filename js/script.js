@@ -25,6 +25,7 @@ const listaTarefas = document.getElementById("lista-tarefas");
 const listaCategorias = document.getElementById("lista-categorias");
 const botoesFiltroSituacao = document.querySelectorAll(".filtro-situacao");
 const selectOrdenacao = document.getElementById("select-ordenacao");
+const campoBusca = document.getElementById("campo-busca");
 const botoesAba = document.querySelectorAll(".aba");
 
 // Filtrar ou ordenar sempre volta para a aba de tarefas
@@ -54,6 +55,12 @@ function iniciarFiltros() {
     const categoria = botao.dataset.categoria || null;
     estado.filtroCategoria = estado.filtroCategoria === categoria ? null : categoria;
     destacarCategoriaAtiva();
+    mostrarTarefasFiltradas();
+  });
+
+  // A lista é filtrada a cada letra digitada; o "x" do campo também dispara "input"
+  campoBusca.addEventListener("input", () => {
+    estado.busca = campoBusca.value;
     mostrarTarefasFiltradas();
   });
 
@@ -90,6 +97,7 @@ iniciarAcoesDasTarefas();
 onAuthStateChanged(auth, async (usuario) => {
   if (!usuario) {
     reiniciarEstado();
+    campoBusca.value = "";
     fecharModal();
     mostrarAba("tarefas");
     atualizarTela();
