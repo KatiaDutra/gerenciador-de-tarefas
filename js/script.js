@@ -9,17 +9,19 @@
 //   categorias.js criar, renomear e excluir categorias
 //   formulario.js janela de criar e editar tarefa
 //   confirmacao.js janela de confirmação
+//   demonstracao.js conta de demonstração e tarefas de exemplo
 //   dashboard.js  aba de estatísticas
 //   utils.js      funções de apoio (datas, escaparHtml)
 
 import { auth } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import { estado, reiniciarEstado } from "./estado.js";
-import { carregarDados } from "./dados.js";
+import { carregarDados, alterarDados } from "./dados.js";
 import { atualizarTela, exibirTarefas, destacarCategoriaAtiva, mostrarAba, mostrarMensagemLista } from "./tela.js";
 import { alternarConclusao, excluirTarefa, excluirConcluidas } from "./tarefas.js";
 import { iniciarCategorias } from "./categorias.js";
 import { iniciarFormulario, abrirEdicao, fecharModal } from "./formulario.js";
+import { ehContaDemonstracao, criarTarefasDeExemplo } from "./demonstracao.js";
 
 const listaTarefas = document.getElementById("lista-tarefas");
 const listaCategorias = document.getElementById("lista-categorias");
@@ -27,6 +29,7 @@ const botoesFiltroSituacao = document.querySelectorAll(".filtro-situacao");
 const selectOrdenacao = document.getElementById("select-ordenacao");
 const campoBusca = document.getElementById("campo-busca");
 const botoesAba = document.querySelectorAll(".aba");
+const avisoDemonstracao = document.getElementById("aviso-demonstracao");
 
 // Filtrar ou ordenar sempre volta para a aba de tarefas
 function mostrarTarefasFiltradas() {
@@ -89,6 +92,17 @@ function iniciarAcoesDasTarefas() {
   document.getElementById("btn-excluir-concluidas").addEventListener("click", excluirConcluidas);
 }
 
+// Na conta de demonstração vazia (primeiro acesso, ou um visitante excluiu
+// tudo), grava as tarefas de exemplo e garante as categorias usadas por elas
+function prepararDemonstracao() {
+  return alterarDados(() => {
+    estado.tarefas = criarTarefasDeExemplo();
+    estado.tarefas.forEach((tarefa) => {
+      if (!estado.categorias.includes(tarefa.categoria)) estado.categorias.push(tarefa.categoria);
+    });
+  });
+}
+
 iniciarFormulario();
 iniciarCategorias();
 iniciarFiltros();
@@ -98,6 +112,7 @@ onAuthStateChanged(auth, async (usuario) => {
   if (!usuario) {
     reiniciarEstado();
     campoBusca.value = "";
+    avisoDemonstracao.hidden = true;
     fecharModal();
     mostrarAba("tarefas");
     atualizarTela();
@@ -105,6 +120,7 @@ onAuthStateChanged(auth, async (usuario) => {
   }
 
   estado.usuarioId = usuario.uid;
+  avisoDemonstracao.hidden = !ehContaDemonstracao(usuario);
   mostrarMensagemLista("Carregando suas tarefas...");
 
   try {
@@ -115,5 +131,9 @@ onAuthStateChanged(auth, async (usuario) => {
     return;
   }
 
-  atualizarTela();
+  if (ehContaDemonstracao(usuario) && estado.tarefas.length === 0) {
+    await prepararDemonstracao();
+  } else {
+    atualizarTela();
+  }
 });

@@ -65,7 +65,29 @@
   cursor: pointer;
 }
 
-#btn-login:disabled {
+.login__demonstracao {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cor-borda);
+  font-size: 0.9rem;
+  color: var(--cor-texto-suave);
+}
+
+#btn-demonstracao {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--cor-editar);
+  border-radius: 8px;
+  background: var(--cor-editar-fundo);
+  color: var(--cor-editar);
+  font-weight: bold;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+#btn-login:disabled,
+#btn-demonstracao:disabled {
   opacity: 0.6;
   cursor: wait;
 }

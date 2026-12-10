@@ -6,6 +6,7 @@ import {
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+import { EMAIL_DEMONSTRACAO, SENHA_DEMONSTRACAO } from "./demonstracao.js";
 
 const telaLogin = document.getElementById("tela-login");
 const app = document.querySelector(".app");
@@ -18,6 +19,7 @@ const btnEntrar = document.getElementById("btn-login");
 const textoAlternar = document.getElementById("texto-alternar");
 const btnAlternar = document.getElementById("btn-alternar");
 const btnEsqueci = document.getElementById("btn-esqueci");
+const btnDemonstracao = document.getElementById("btn-demonstracao");
 const mensagemLogin = document.getElementById("mensagem-login");
 
 const usuarioEmail = document.getElementById("usuario-email");
@@ -84,6 +86,30 @@ formLogin.addEventListener("submit", async (evento) => {
 });
 
 btnAlternar.addEventListener("click", alternarModo);
+
+// Entra na conta de demonstração. Na primeira vez ela ainda não existe
+// no Firebase, então é criada aqui mesmo.
+async function entrarDemonstracao() {
+  mostrarMensagem("");
+  btnDemonstracao.disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, EMAIL_DEMONSTRACAO, SENHA_DEMONSTRACAO);
+  } catch (erro) {
+    if (erro.code === "auth/invalid-credential" || erro.code === "auth/user-not-found") {
+      try {
+        await createUserWithEmailAndPassword(auth, EMAIL_DEMONSTRACAO, SENHA_DEMONSTRACAO);
+      } catch (erroAoCriar) {
+        mostrarMensagem(traduzirErro(erroAoCriar.code));
+      }
+    } else {
+      mostrarMensagem(traduzirErro(erro.code));
+    }
+  } finally {
+    btnDemonstracao.disabled = false;
+  }
+}
+
+btnDemonstracao.addEventListener("click", entrarDemonstracao);
 
 btnEsqueci.addEventListener("click", async () => {
   const email = campoEmail.value.trim();

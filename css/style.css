@@ -285,6 +285,21 @@ h1 {
   margin-top: 16px;
 }
 
+.aviso-demonstracao {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--cor-editar);
+  border-radius: 8px;
+  background: var(--cor-editar-fundo);
+  color: var(--cor-texto);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.aviso-demonstracao[hidden] {
+  display: none;
+}
+
 .aviso {
   position: fixed;
   bottom: 24px;
