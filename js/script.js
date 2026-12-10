@@ -68,14 +68,42 @@ function mostrarAviso(texto) {
   }, 6000);
 }
 
+// Grava tarefas e categorias no Firestore. Devolve true se deu certo.
 async function salvarDados() {
-  if (!usuarioId) return;
+  if (!usuarioId) return false;
   try {
     await setDoc(doc(db, "usuarios", usuarioId), { tarefas, categorias });
+    return true;
   } catch (erro) {
     console.error("Erro ao salvar no Firestore:", erro);
-    mostrarAviso("Não foi possível salvar suas alterações. Verifique sua conexão e tente novamente.");
+    mostrarAviso("Não foi possível salvar. Sua última alteração foi desfeita; verifique a conexão e tente de novo.");
+    return false;
   }
+}
+
+function atualizarTela() {
+  exibirCategorias();
+  exibirTarefas();
+  atualizarIndicadores();
+}
+
+// Toda alteração de dados passa por aqui: a mudança aparece na tela na hora
+// e é gravada no Firestore. Se a gravação falhar, os dados e a tela voltam
+// a ser como antes, para a tela nunca mostrar algo que não foi salvo.
+async function alterarDados(alteracao) {
+  const antes = structuredClone({ tarefas, categorias, filtroCategoriaAtual });
+
+  alteracao();
+  atualizarTela();
+
+  const salvou = await salvarDados();
+  if (!salvou) {
+    tarefas = antes.tarefas;
+    categorias = antes.categorias;
+    filtroCategoriaAtual = antes.filtroCategoriaAtual;
+    atualizarTela();
+  }
+  return salvou;
 }
 
 async function carregarDados() {
@@ -175,18 +203,16 @@ function categoriaExiste(nome, ignorar = null) {
 }
 
 function renomearCategoria(nomeAtual, nomeNovo) {
-  categorias = categorias.map((categoria) => (categoria === nomeAtual ? nomeNovo : categoria));
+  alterarDados(() => {
+    categorias = categorias.map((categoria) => (categoria === nomeAtual ? nomeNovo : categoria));
 
-  // As tarefas guardam o nome da categoria, então elas também mudam
-  tarefas.forEach((tarefa) => {
-    if (tarefa.categoria === nomeAtual) tarefa.categoria = nomeNovo;
+    // As tarefas guardam o nome da categoria, então elas também mudam
+    tarefas.forEach((tarefa) => {
+      if (tarefa.categoria === nomeAtual) tarefa.categoria = nomeNovo;
+    });
+
+    filtroCategoriaAtual = nomeNovo;
   });
-
-  filtroCategoriaAtual = nomeNovo;
-  salvarDados();
-  exibirCategorias();
-  exibirTarefas();
-  atualizarIndicadores();
 }
 
 async function excluirCategoria(nome) {
@@ -204,11 +230,10 @@ async function excluirCategoria(nome) {
   });
   if (!confirmou) return;
 
-  categorias = categorias.filter((categoria) => categoria !== nome);
-  filtroCategoriaAtual = null;
-  salvarDados();
-  exibirCategorias();
-  exibirTarefas();
+  alterarDados(() => {
+    categorias = categorias.filter((categoria) => categoria !== nome);
+    filtroCategoriaAtual = null;
+  });
 }
 
 function exibirTarefas() {
@@ -291,30 +316,27 @@ function atualizarIndicadores() {
   }
 }
 
-function adicionarTarefa() {
-  const novaTarefa = {
-    id: Date.now(),
-    descricao: campoDescricao.value,
+// Lê os campos do formulário de tarefa
+function lerFormulario() {
+  return {
+    descricao: campoDescricao.value.trim(),
     categoria: campoCategoria.value,
     prioridade: campoPrioridade.value,
-    prazo: campoPrazo.value,
-    situacao: "pendente"
+    prazo: campoPrazo.value
   };
-
-  tarefas.push(novaTarefa);
-  salvarDados();
 }
 
-function atualizarTarefa(id) {
-  const tarefa = tarefas.find((t) => t.id === id);
-  if (!tarefa) return;
+function adicionarTarefa(dados) {
+  alterarDados(() => {
+    tarefas.push({ id: Date.now(), ...dados, situacao: "pendente" });
+  });
+}
 
-  tarefa.descricao = campoDescricao.value;
-  tarefa.categoria = campoCategoria.value;
-  tarefa.prioridade = campoPrioridade.value;
-  tarefa.prazo = campoPrazo.value;
-
-  salvarDados();
+function atualizarTarefa(id, dados) {
+  alterarDados(() => {
+    const tarefa = tarefas.find((t) => t.id === id);
+    if (tarefa) Object.assign(tarefa, dados);
+  });
 }
 
 async function excluirTarefa(id) {
@@ -326,25 +348,24 @@ async function excluirTarefa(id) {
   });
   if (!confirmou) return;
 
-  tarefas = tarefas.filter((tarefa) => tarefa.id !== id);
-  salvarDados();
-  exibirTarefas();
-  atualizarIndicadores();
+  alterarDados(() => {
+    tarefas = tarefas.filter((t) => t.id !== id);
+  });
 }
 
 function alternarConclusao(id) {
-  const tarefa = tarefas.find((tarefa) => tarefa.id === id);
-  if (tarefa.situacao === "concluida") {
-    tarefa.situacao = "pendente";
-    delete tarefa.concluidaEm;
-  } else {
-    tarefa.situacao = "concluida";
-    tarefa.concluidaEm = dataLocal();
-  }
+  alterarDados(() => {
+    const tarefa = tarefas.find((t) => t.id === id);
+    if (!tarefa) return;
 
-  salvarDados();
-  exibirTarefas();
-  atualizarIndicadores();
+    if (tarefa.situacao === "concluida") {
+      tarefa.situacao = "pendente";
+      delete tarefa.concluidaEm;
+    } else {
+      tarefa.situacao = "concluida";
+      tarefa.concluidaEm = dataLocal();
+    }
+  });
 }
 
 function entrarModoEdicao(id) {
@@ -436,14 +457,13 @@ formTarefa.addEventListener("submit", (evento) => {
   evento.preventDefault();
   if (!validarFormulario()) return;
 
+  const dados = lerFormulario();
   if (idEmEdicao) {
-    atualizarTarefa(idEmEdicao);
+    atualizarTarefa(idEmEdicao, dados);
   } else {
-    adicionarTarefa();
+    adicionarTarefa(dados);
   }
 
-  exibirTarefas();
-  atualizarIndicadores();
   fecharModal();
 });
 
@@ -471,10 +491,9 @@ btnExcluirConcluidas.addEventListener("click", async () => {
   );
   if (!confirmou) return;
 
-  tarefas = tarefas.filter((t) => t.situacao !== "concluida");
-  salvarDados();
-  exibirTarefas();
-  atualizarIndicadores();
+  alterarDados(() => {
+    tarefas = tarefas.filter((t) => t.situacao !== "concluida");
+  });
 });
 
 botoesFiltroSituacao.forEach((botao) => {
@@ -517,9 +536,9 @@ formCategoria.addEventListener("submit", (evento) => {
     return;
   }
 
-  categorias.push(novaCategoria);
-  salvarDados();
-  exibirCategorias();
+  alterarDados(() => {
+    categorias.push(novaCategoria);
+  });
 
   campoNovaCategoria.value = "";
 });
