@@ -17,7 +17,7 @@
   max-width: 380px;
   padding: 32px 28px;
   border-radius: 12px;
-  border: 1px solid #E5E7EB;
+  border: 1px solid var(--cor-borda);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
   text-align: center;
 }
@@ -48,7 +48,7 @@
 
 #form-login input {
   padding: 10px 12px;
-  border: 1px solid #E5E7EB;
+  border: 1px solid var(--cor-borda);
   border-radius: 6px;
   font-size: 1rem;
 }
@@ -107,7 +107,7 @@
 .sidebar__usuario {
   margin-top: auto;
   padding-top: 16px;
-  border-top: 1px solid #E5E7EB;
+  border-top: 1px solid var(--cor-borda);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -125,7 +125,7 @@
 #btn-sair {
   flex-shrink: 0;
   background: none;
-  border: 1px solid #D1D5DB;
+  border: 1px solid var(--cor-borda-forte);
   border-radius: 6px;
   padding: 6px 12px;
   cursor: pointer;
