@@ -119,16 +119,10 @@ function exibirCategorias() {
   listaCategorias.innerHTML = "";
   campoCategoria.innerHTML = '<option value="">Selecione</option>';
 
-  const itemTodas = document.createElement("li");
-  itemTodas.textContent = "Todas";
-  itemTodas.dataset.categoria = "";
-  listaCategorias.appendChild(itemTodas);
+  listaCategorias.appendChild(criarItemCategoria("Todas", ""));
 
   categorias.forEach((categoria) => {
-    const item = document.createElement("li");
-    item.textContent = categoria;
-    item.dataset.categoria = categoria;
-    listaCategorias.appendChild(item);
+    listaCategorias.appendChild(criarItemCategoria(categoria, categoria));
 
     const opcao = document.createElement("option");
     opcao.value = categoria;
@@ -139,10 +133,24 @@ function exibirCategorias() {
   destacarCategoriaAtiva();
 }
 
+// Cada categoria é um botão dentro de um item de lista,
+// para funcionar com o teclado (Tab + Enter) e ser anunciada como botão
+function criarItemCategoria(texto, valor) {
+  const item = document.createElement("li");
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.className = "categoria";
+  botao.textContent = texto;
+  botao.dataset.categoria = valor;
+  item.appendChild(botao);
+  return item;
+}
+
 function destacarCategoriaAtiva() {
-  document.querySelectorAll("#lista-categorias li").forEach((li) => {
-    const categoriaDoItem = li.dataset.categoria || null;
-    li.classList.toggle("categoria-ativa", categoriaDoItem === filtroCategoriaAtual);
+  listaCategorias.querySelectorAll(".categoria").forEach((botao) => {
+    const ativa = (botao.dataset.categoria || null) === filtroCategoriaAtual;
+    botao.classList.toggle("categoria--ativa", ativa);
+    botao.setAttribute("aria-pressed", ativa);
   });
 }
 
@@ -408,17 +416,20 @@ botoesFiltroSituacao.forEach((botao) => {
   botao.addEventListener("click", () => {
     filtroSituacaoAtual = botao.dataset.filtro;
     mostrarAba("tarefas");
-    botoesFiltroSituacao.forEach((b) => b.classList.remove("filtro-situacao--ativo"));
-    botao.classList.add("filtro-situacao--ativo");
+    botoesFiltroSituacao.forEach((b) => {
+      const ativo = b === botao;
+      b.classList.toggle("filtro-situacao--ativo", ativo);
+      b.setAttribute("aria-pressed", ativo);
+    });
     exibirTarefas();
   });
 });
 
 listaCategorias.addEventListener("click", (evento) => {
-  const item = evento.target.closest("li");
-  if (!item) return;
+  const botao = evento.target.closest(".categoria");
+  if (!botao) return;
 
-  const categoriaClicada = item.dataset.categoria || null;
+  const categoriaClicada = botao.dataset.categoria || null;
 
   if (filtroCategoriaAtual === categoriaClicada) {
     filtroCategoriaAtual = null;

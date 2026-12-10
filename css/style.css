@@ -87,13 +87,10 @@ body {
 .filtro-situacao {
   background: none;
   border: 1px solid #E5E7EB;
+  border-radius: 6px;
   padding: 8px 12px;
   cursor: pointer;
   color: var(--cor-texto-suave);
-}
-
-.filtro-situacao {
-  border-radius: 6px;
 }
 
 .filtro-situacao--ativo {
@@ -113,15 +110,20 @@ body {
   gap: 6px;
 }
 
-#lista-categorias li {
+.categoria {
+  width: 100%;
   padding: 6px 10px;
+  border: none;
   border-radius: 6px;
+  background: none;
+  font: inherit;
   font-size: 0.9rem;
+  text-align: left;
   color: var(--cor-texto-suave);
   cursor: pointer;
 }
 
-#lista-categorias li:hover {
+.categoria:hover {
   background: var(--cor-fundo);
 }
 
@@ -272,7 +274,8 @@ h1 {
   color: var(--cor-texto);
 }
 
-#lista-categorias li.categoria-ativa {
+.categoria--ativa,
+.categoria--ativa:hover {
   background: var(--cor-editar);
   color: white;
   font-weight: 600;
@@ -438,6 +441,9 @@ h1 {
 
   #lista-categorias li {
     flex-shrink: 0;
+  }
+
+  .categoria {
     white-space: nowrap;
     border: 1px solid #E5E7EB;
   }
